@@ -17,24 +17,29 @@ import com.secondhand.util.Page;
 public class GoodsListServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
             throws ServletException, IOException {
-        req.setCharacterEncoding("utf-8");
         String keyword = req.getParameter("keyword");
         if (keyword == null) keyword = "";
         int cateId = 0;
         try { cateId = Integer.parseInt(req.getParameter("cateId")); } catch (Exception e) {}
+        java.math.BigDecimal minPrice = null;
+        java.math.BigDecimal maxPrice = null;
+        try { String s = req.getParameter("minPrice"); if (s != null && !s.trim().isEmpty()) minPrice = new java.math.BigDecimal(s); } catch (Exception e) {}
+        try { String s = req.getParameter("maxPrice"); if (s != null && !s.trim().isEmpty()) maxPrice = new java.math.BigDecimal(s); } catch (Exception e) {}
 
         int current = 1;
         try { current = Integer.parseInt(req.getParameter("page")); } catch (Exception e) {}
 
         GoodsDao dao = new GoodsDao();
-        int total = dao.count(keyword, cateId);
+        int total = dao.count(keyword, cateId, minPrice, maxPrice);
         Page page = new Page(current, 8, total);
-        List<Goods> goodsList = dao.findByPage(keyword, cateId, page);
+        List<Goods> goodsList = dao.findByPage(keyword, cateId, minPrice, maxPrice, page);
 
         req.setAttribute("goodsList", goodsList);
         req.setAttribute("page", page);
         req.setAttribute("keyword", keyword);
         req.setAttribute("cateId", cateId);
+        req.setAttribute("minPrice", minPrice);
+        req.setAttribute("maxPrice", maxPrice);
         req.setAttribute("categories", new CategoryDao().findAll());
         req.getRequestDispatcher("/index.jsp").forward(req, resp);
     }

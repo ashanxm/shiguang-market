@@ -1,5 +1,6 @@
 package com.secondhand.dao;
 
+import java.math.BigDecimal;
 import java.sql.Connection;
 import java.sql.PreparedStatement;
 import java.sql.ResultSet;
@@ -14,14 +15,16 @@ import com.secondhand.util.Page;
 public class GoodsDao {
 
     /** 分页查询在售商品，支持关键词与分类筛选 */
-    public List<Goods> findByPage(String keyword, int cateId, Page page) {
+    public List<Goods> findByPage(String keyword, int cateId, BigDecimal minPrice, BigDecimal maxPrice, Page page) {
         List<Goods> list = new ArrayList<Goods>();
         StringBuffer sql = new StringBuffer(
             "SELECT g.*, c.cateName, u.name AS sellerName FROM Goods g "
             + "LEFT JOIN Categories c ON g.cateId=c.cateId "
             + "LEFT JOIN Users u ON g.seller=u.sno WHERE g.status='在售'");
-        if (keyword != null && !keyword.trim().isEmpty()) sql.append(" AND g.name LIKE ?");
+        if (keyword != null && !keyword.trim().isEmpty()) sql.append(" AND (g.name LIKE ? OR g.description LIKE ?)");
         if (cateId > 0) sql.append(" AND g.cateId=?");
+        if (minPrice != null) sql.append(" AND g.price>=?");
+        if (maxPrice != null) sql.append(" AND g.price<=?");
         sql.append(" ORDER BY g.pubTime DESC LIMIT ?,?");
 
         Connection conn = null; PreparedStatement ps = null; ResultSet rs = null;
@@ -29,8 +32,10 @@ public class GoodsDao {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql.toString());
             int idx = 1;
-            if (keyword != null && !keyword.trim().isEmpty()) ps.setString(idx++, "%" + keyword + "%");
+            if (keyword != null && !keyword.trim().isEmpty()) { ps.setString(idx++, "%" + keyword + "%"); ps.setString(idx++, "%" + keyword + "%"); }
             if (cateId > 0) ps.setInt(idx++, cateId);
+            if (minPrice != null) ps.setBigDecimal(idx++, minPrice);
+            if (maxPrice != null) ps.setBigDecimal(idx++, maxPrice);
             ps.setInt(idx++, page.getStart());
             ps.setInt(idx++, page.getPageSize());
             rs = ps.executeQuery();
@@ -41,22 +46,44 @@ public class GoodsDao {
     }
 
     /** 统计符合筛选条件的在售商品总数 */
-    public int count(String keyword, int cateId) {
+    public int count(String keyword, int cateId, BigDecimal minPrice, BigDecimal maxPrice) {
         StringBuffer sql = new StringBuffer("SELECT COUNT(*) FROM Goods WHERE status='在售'");
-        if (keyword != null && !keyword.trim().isEmpty()) sql.append(" AND name LIKE ?");
+        if (keyword != null && !keyword.trim().isEmpty()) sql.append(" AND (name LIKE ? OR description LIKE ?)");
         if (cateId > 0) sql.append(" AND cateId=?");
+        if (minPrice != null) sql.append(" AND price>=?");
+        if (maxPrice != null) sql.append(" AND price<=?");
         Connection conn = null; PreparedStatement ps = null; ResultSet rs = null;
         try {
             conn = DBUtil.getConnection();
             ps = conn.prepareStatement(sql.toString());
             int idx = 1;
-            if (keyword != null && !keyword.trim().isEmpty()) ps.setString(idx++, "%" + keyword + "%");
+            if (keyword != null && !keyword.trim().isEmpty()) { ps.setString(idx++, "%" + keyword + "%"); ps.setString(idx++, "%" + keyword + "%"); }
             if (cateId > 0) ps.setInt(idx++, cateId);
+            if (minPrice != null) ps.setBigDecimal(idx++, minPrice);
+            if (maxPrice != null) ps.setBigDecimal(idx++, maxPrice);
             rs = ps.executeQuery();
             if (rs.next()) return rs.getInt(1);
         } catch (SQLException e) { e.printStackTrace(); }
         finally { DBUtil.close(conn, ps, rs); }
         return 0;
+    }
+
+    /** 按状态查询商品（后台审核区使用） */
+    public List<Goods> findByStatus(String status) {
+        List<Goods> list = new ArrayList<Goods>();
+        String sql = "SELECT g.*, c.cateName, u.name AS sellerName FROM Goods g "
+                   + "LEFT JOIN Categories c ON g.cateId=c.cateId "
+                   + "LEFT JOIN Users u ON g.seller=u.sno WHERE g.status=? ORDER BY g.pubTime DESC";
+        Connection conn = null; PreparedStatement ps = null; ResultSet rs = null;
+        try {
+            conn = DBUtil.getConnection();
+            ps = conn.prepareStatement(sql);
+            ps.setString(1, status);
+            rs = ps.executeQuery();
+            while (rs.next()) list.add(rowToGoods(rs));
+        } catch (SQLException e) { e.printStackTrace(); }
+        finally { DBUtil.close(conn, ps, rs); }
+        return list;
     }
 
     /** 按编号查询商品（含分类名与卖家名） */
@@ -80,7 +107,7 @@ public class GoodsDao {
     /** 发布商品 */
     public boolean add(Goods g) {
         String sql = "INSERT INTO Goods(name,cateId,description,price,oldPrice,`condition`,image,status,seller)"
-                   + " VALUES(?,?,?,?,?,?,?,'在售',?)";
+                   + " VALUES(?,?,?,?,?,?,?,'待审核',?)";
         Connection conn = null; PreparedStatement ps = null;
         try {
             conn = DBUtil.getConnection();

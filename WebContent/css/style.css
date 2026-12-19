@@ -377,3 +377,7 @@ table.list tr:hover td{background:#F7FBF9}
   .searchbar input[type=text]{min-width:100%}
   .detail-photo{max-width:100%}
 }
+
+/* 价格区间搜索 */
+.searchbar .price-sep{color:#999;font-weight:600}
+.searchbar input[type=number]{max-width:92px}

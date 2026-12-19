@@ -26,6 +26,7 @@ public class AdminServlet extends HttpServlet {
         req.setAttribute("users", new UserDao().findAll());
         req.setAttribute("categories", new CategoryDao().findAll());
         req.setAttribute("hotGoods", new GoodsDao().findHot(10));
+        req.setAttribute("pendingGoods", new GoodsDao().findByStatus("待审核"));
         req.setAttribute("totalDeal", new OrderDao().sumDealPrice());
         req.getRequestDispatcher("/admin.jsp").forward(req, resp);
     }

@@ -15,7 +15,7 @@ public class Goods {
     private BigDecimal oldPrice;// 原价
     private String condition;   // 成色
     private String image;       // 图片路径
-    private String status;      // 在售/待确认/已售/下架
+    private String status;      // 状态：待审核/在售/待确认/已售/下架
     private String seller;      // 发布人学号（外键）
     private Date pubTime;       // 发布时间
     private int viewCount;      // 浏览量

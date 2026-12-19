@@ -7,12 +7,12 @@
   if (request.getAttribute("goodsList") == null) {
     // 直接访问首页时加载第一页在售商品
     GoodsDao gdao = new GoodsDao();
-    Page pg = new Page(1, 8, gdao.count("", 0));
-    request.setAttribute("goodsList", gdao.findByPage("", 0, pg));
+    Page pg = new Page(1, 8, gdao.count("", 0, null, null));
+    request.setAttribute("goodsList", gdao.findByPage("", 0, null, null, pg));
     request.setAttribute("page", pg);
     // 首页氛围数据：热门推荐 + 平台统计
     request.setAttribute("hotList", gdao.findHot(6));
-    request.setAttribute("onSale", gdao.count("", 0));
+    request.setAttribute("onSale", gdao.count("", 0, null, null));
     request.setAttribute("userCount", new UserDao().findAll().size());
     List<Category> cates = (List<Category>) request.getAttribute("categories");
     request.setAttribute("cateCount", cates == null ? 0 : cates.size());
@@ -98,7 +98,10 @@
       <h2>在售物品名录</h2>
       <c:if test="${not empty msg}"><div class="msg">${msg}</div></c:if>
       <form class="searchbar" method="get" action="<%=request.getContextPath()%>/GoodsListServlet">
-        <input type="text" name="keyword" value="${keyword}" placeholder="输入物品名称关键词">
+        <input type="text" name="keyword" value="${keyword}" placeholder="搜索名称或描述关键词">
+        <input type="number" step="0.01" min="0" name="minPrice" value="${minPrice}" placeholder="最低价" style="max-width:92px">
+        <span class="price-sep">–</span>
+        <input type="number" step="0.01" min="0" name="maxPrice" value="${maxPrice}" placeholder="最高价" style="max-width:92px">
         <input type="hidden" name="cateId" value="${cateId}">
         <button class="btn" type="submit">检索</button>
       </form>
@@ -140,13 +143,13 @@
           </div>
           <div class="pager">
             <c:if test="${page.currentPage > 1}">
-              <a href="<%=request.getContextPath()%>/GoodsListServlet?page=${page.currentPage-1}&keyword=${keyword}&cateId=${cateId}">上一页</a>
+              <a href="<%=request.getContextPath()%>/GoodsListServlet?page=${page.currentPage-1}&keyword=${keyword}&cateId=${cateId}&minPrice=${minPrice}&maxPrice=${maxPrice}">上一页</a>
             </c:if>
             <c:forEach begin="1" end="${page.totalPages}" var="i">
-              <a class="${i == page.currentPage ? 'cur' : ''}" href="<%=request.getContextPath()%>/GoodsListServlet?page=${i}&keyword=${keyword}&cateId=${cateId}">${i}</a>
+              <a class="${i == page.currentPage ? 'cur' : ''}" href="<%=request.getContextPath()%>/GoodsListServlet?page=${i}&keyword=${keyword}&cateId=${cateId}&minPrice=${minPrice}&maxPrice=${maxPrice}">${i}</a>
             </c:forEach>
             <c:if test="${page.currentPage < page.totalPages}">
-              <a href="<%=request.getContextPath()%>/GoodsListServlet?page=${page.currentPage+1}&keyword=${keyword}&cateId=${cateId}">下一页</a>
+              <a href="<%=request.getContextPath()%>/GoodsListServlet?page=${page.currentPage+1}&keyword=${keyword}&cateId=${cateId}&minPrice=${minPrice}&maxPrice=${maxPrice}">下一页</a>
             </c:if>
             <span style="margin-left:10px;color:#666">共 ${page.totalRecords} 件</span>
           </div>

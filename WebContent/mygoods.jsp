@@ -5,6 +5,7 @@
 <div class="wrap main">
   <div class="content">
     <h2>我发布的物品</h2>
+    <c:if test="${not empty param.msg}"><div class="msg">${param.msg}</div></c:if>
     <c:choose>
       <c:when test="${empty goodsList}">
         <div class="empty">还没有发布物品，<a href="<%=request.getContextPath()%>/publish.jsp">去发布</a></div>

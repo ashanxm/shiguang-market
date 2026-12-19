@@ -13,6 +13,33 @@
     </div>
 
     <div class="sec">
+      <h3>物品审核（待审核 ${pendingGoods.size()} 件）</h3>
+      <c:choose>
+        <c:when test="${empty pendingGoods}">
+          <p style="color:#888">暂无待审核物品。</p>
+        </c:when>
+        <c:otherwise>
+          <table class="list">
+            <tr><th>编号</th><th>物品名称</th><th>分类</th><th>价格</th><th>发布人</th><th>操作</th></tr>
+            <c:forEach items="${pendingGoods}" var="g">
+              <tr>
+                <td>${g.goodsId}</td>
+                <td><a href="<%=request.getContextPath()%>/GoodsDetailServlet?goodsId=${g.goodsId}">${g.name}</a></td>
+                <td>${g.cateName}</td>
+                <td>¥${g.price}</td>
+                <td>${g.sellerName}</td>
+                <td>
+                  <a class="btn btn-sm btn-green" href="<%=request.getContextPath()%>/AdminAuditServlet?action=audit&goodsId=${g.goodsId}">审核通过</a>
+                  <a class="btn btn-sm btn-gray" href="<%=request.getContextPath()%>/AdminAuditServlet?action=reject&goodsId=${g.goodsId}" onclick="return confirm('确定驳回该物品？')">驳回</a>
+                </td>
+              </tr>
+            </c:forEach>
+          </table>
+        </c:otherwise>
+      </c:choose>
+    </div>
+
+    <div class="sec">
       <h3>各分类在售数量</h3>
       <table class="list">
         <tr><th>分类</th><th>在售数量</th></tr>

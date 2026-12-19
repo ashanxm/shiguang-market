@@ -36,6 +36,7 @@
           </div>
           <div class="form-group"><label>图片（jpg/png/gif，不超过2MB）</label><input type="file" name="image" accept="image/*"></div>
           <button class="btn" type="submit" style="width:100%">发布</button>
+          <p style="color:#888;font-size:13px;margin-top:8px;text-align:center">发布后物品进入待审核状态，管理员审核通过后上架展示</p>
         </form>
       </c:otherwise>
     </c:choose>

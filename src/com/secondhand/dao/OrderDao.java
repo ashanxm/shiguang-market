@@ -26,8 +26,8 @@ public class OrderDao {
             conn = DBUtil.getConnection();
             conn.setAutoCommit(false);   // 开启事务
 
-            // 1. 查询商品状态与卖家
-            ps = conn.prepareStatement("SELECT seller,status,price FROM Goods WHERE goodsId=?");
+            // 1. 查询商品状态与卖家（FOR UPDATE 行级加锁，防止两个买家并发下单同一商品）
+            ps = conn.prepareStatement("SELECT seller,status,price FROM Goods WHERE goodsId=? FOR UPDATE");
             ps.setInt(1, goodsId);
             rs = ps.executeQuery();
             if (!rs.next() || !"在售".equals(rs.getString("status"))

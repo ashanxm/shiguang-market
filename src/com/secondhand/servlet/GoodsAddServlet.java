@@ -4,6 +4,7 @@ import java.io.File;
 import java.io.IOException;
 import java.math.BigDecimal;
 import javax.servlet.ServletException;
+import javax.servlet.annotation.MultipartConfig;
 import javax.servlet.annotation.WebServlet;
 import javax.servlet.http.HttpServlet;
 import javax.servlet.http.HttpServletRequest;
@@ -14,6 +15,7 @@ import com.secondhand.dao.GoodsDao;
 import com.secondhand.util.UploadUtil;
 
 /** 发布商品：支持图片上传 */
+@MultipartConfig
 @WebServlet("/GoodsAddServlet")
 public class GoodsAddServlet extends HttpServlet {
     protected void doPost(HttpServletRequest req, HttpServletResponse resp)
@@ -53,7 +55,7 @@ public class GoodsAddServlet extends HttpServlet {
         }
 
         if (new GoodsDao().add(g)) {
-            resp.sendRedirect(req.getContextPath() + "/index.jsp");
+            resp.sendRedirect(req.getContextPath() + "/mygoods.jsp?msg=" + java.net.URLEncoder.encode("发布成功，物品进入待审核状态，管理员审核通过后上架", "utf-8"));
         } else {
             req.setAttribute("msg", "发布失败，请重试");
             req.getRequestDispatcher("/publish.jsp").forward(req, resp);
